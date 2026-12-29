@@ -8,6 +8,14 @@
 ### 🐛 Bug Fixes
 
 - Upgrades Go version in Docker build image (#22)
+## [2.2.2](https://github.com/nemirlev/zenmoney-export/compare/v2.2.1...v2.2.2) (2026-12-29)
+
+
+### ⚙️ Miscellaneous Tasks
+
+* **deps:** bump github.com/klauspost/compress from 1.19.2 to 1.20.2 ([#38](https://github.com/nemirlev/zenmoney-export/issues/38)) ([3f9e844](https://github.com/nemirlev/zenmoney-export/commit/3f9e8445611d02902db07e78dfec016316658e77))
+* **deps:** bump go.opentelemetry.io/otel/trace from 1.45.0 to 1.47.0 ([#37](https://github.com/nemirlev/zenmoney-export/issues/37)) ([8026a4a](https://github.com/nemirlev/zenmoney-export/commit/8026a4aa4e383263575557c3ba60bbac71b2593d))
+
 ## [2.2.1](https://github.com/nemirlev/zenmoney-export/compare/v2.2.0...v2.2.1) (2026-08-25)
 
 
