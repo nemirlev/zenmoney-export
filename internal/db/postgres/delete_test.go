@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/nemirlev/zenmoney-go-sdk/v3/models"
-	"github.com/pashagolub/pgxmock/v4"
+	"github.com/pashagolub/pgxmock/v6"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -140,6 +140,7 @@ func TestDeleteObjects_UnsupportedObject(t *testing.T) {
 	}
 
 	mock.ExpectBegin()
+	mock.ExpectRollback()
 
 	err = db.DeleteObjects(context.Background(), deletions)
 	assert.Error(t, err)

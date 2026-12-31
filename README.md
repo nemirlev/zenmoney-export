@@ -14,6 +14,7 @@ service [ZenMoney](https://zenmoney.ru/) to your own database.
 
 ## Requirements
 
+- Go 1.27 or later when building from source outside Docker.
 - PostgreSQL 15 through 18. PostgreSQL 14 and earlier cannot run the bundled migrations because
   migration `000003` uses `UNIQUE NULLS NOT DISTINCT`, which was introduced in PostgreSQL 15.
 

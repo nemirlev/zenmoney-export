@@ -1,4 +1,4 @@
-FROM golang:1.27.0-alpine3.23 AS builder
+FROM golang:1.27.5-alpine3.25 AS builder
 
 WORKDIR /build
 
@@ -13,7 +13,7 @@ COPY . .
 RUN CGO_ENABLED=0 go build -ldflags="-w -s" -o zenexport main.go
 
 # Используем минимальный образ с зафиксированной версией
-FROM alpine:3.23.3
+FROM alpine:3.25.1
 
 # Добавляем ca-certificates для HTTPS и создаем непривилегированного пользователя
 RUN apk --no-cache add ca-certificates && \
