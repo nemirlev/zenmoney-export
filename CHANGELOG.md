@@ -8,6 +8,13 @@
 ### 🐛 Bug Fixes
 
 - Upgrades Go version in Docker build image (#22)
+## [2.2.3](https://github.com/nemirlev/zenmoney-export/compare/v2.2.2...v2.2.3) (2026-12-31)
+
+
+### ⚙️ Miscellaneous Tasks
+
+* **deps:** migrate to Go 1.27 and update dependencies ([dac9b48](https://github.com/nemirlev/zenmoney-export/commit/dac9b48e7a3bebe971cfefe22995d90d93563099)), closes [#30](https://github.com/nemirlev/zenmoney-export/issues/30)
+
 ## [2.2.2](https://github.com/nemirlev/zenmoney-export/compare/v2.2.1...v2.2.2) (2026-12-29)
 
 
