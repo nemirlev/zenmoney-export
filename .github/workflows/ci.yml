@@ -6,8 +6,6 @@ on:
       - main
       - 'feature/**'
       - 'release/**'
-    tags-ignore:
-      - 'v*'
   pull_request:
     branches:
       - main
@@ -28,7 +26,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
-          go-version: '1.27'
+          go-version-file: go.mod
           cache: true
 
       - name: Verify Go modules
@@ -46,23 +44,23 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        go: [ '1.27' ]
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Setup Go ${{ matrix.go }}
+      - name: Setup Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
-          go-version: ${{ matrix.go }}
+          go-version-file: go.mod
 
       - name: Run tests
-        run: go test -v -race -coverprofile=coverage.out $(go list ./... | grep -v /mocks)
+        shell: bash
+        run: |
+          go list ./... | grep -v /mocks > "$RUNNER_TEMP/packages"
+          mapfile -t packages < "$RUNNER_TEMP/packages"
+          go test -v -race -coverprofile=coverage.out "${packages[@]}"
 
       - name: Upload coverage to Codecov
-        if: matrix.go == '1.27'
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -85,7 +83,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
-          go-version: '1.27'
+          go-version-file: go.mod
           cache: true
 
       - name: Require both storage and analytics integration tests to pass
@@ -116,7 +114,6 @@ jobs:
     strategy:
       matrix:
         os: [ ubuntu-latest, macos-latest, windows-latest ]
-        go: [ '1.27' ]
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -124,8 +121,43 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
-          go-version: ${{ matrix.go }}
+          go-version-file: go.mod
           cache: true
 
       - name: Build
         run: go build -v ./...
+
+  snapshot:
+    name: Release archives
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      - uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7
+        with:
+          version: v2.20.7
+          install-only: true
+      - name: Build and verify all six archives without publishing
+        run: |
+          goreleaser check
+          goreleaser release --snapshot --clean
+          cd dist
+          test "$(wc -l < checksums.txt)" -eq 6
+          sha256sum --check checksums.txt
+
+  ci-required:
+    name: ci-required
+    if: always()
+    needs: [lint, test, postgres-compatibility, compose, build, snapshot]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Reject failed, skipped or cancelled jobs
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'length > 0 and all(.[]; . == "success")' <<< "$RESULTS"
