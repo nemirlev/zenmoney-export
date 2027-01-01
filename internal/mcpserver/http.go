@@ -56,7 +56,7 @@ func NewHTTPHandlers(server *Server, options HTTPOptions) (HTTPHandlers, error) 
 		},
 	)
 
-	var endpoint http.Handler = resolveIdentity(options.IdentityResolver, streamable)
+	endpoint := resolveIdentity(options.IdentityResolver, streamable)
 	protectOrigin := options.ProtectOrigin
 	if protectOrigin == nil {
 		protection := http.NewCrossOriginProtection()

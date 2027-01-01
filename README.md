@@ -214,11 +214,12 @@ go test ./...
 
 ### Linting
 
-Linting uses [golangci-lint](https://golangci-lint.run/) v2 with a dedicated module (`golangci-lint.mod`) so the main `go.mod` stays clean. Config: [.golangci.yml](.golangci.yml).
+CI runs [golangci-lint](https://golangci-lint.run/) v2.16.0 with
+[.golangci.yml](.golangci.yml). Use the same version locally.
 
 ```bash
-make lint        # run linter
-make lint-fix    # run linter with auto-fix
+golangci-lint run ./...
+golangci-lint run --fix ./...  # optional local fixes
 ```
 
 ## Releasing

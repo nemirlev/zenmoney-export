@@ -275,7 +275,7 @@ func validateChartOptions(spec ChartSpec, maxPoints int) error {
 		return fmt.Errorf("topN must be between 0 and %d", maxPoints)
 	}
 	if spec.Other.Enabled && spec.TopN == 0 {
-		return fmt.Errorf("Other bucket requires topN")
+		return fmt.Errorf("other bucket requires topN")
 	}
 	if spec.ComparisonPeriods && spec.Dimension != DimensionPeriod {
 		return fmt.Errorf("comparison periods require period dimension")
