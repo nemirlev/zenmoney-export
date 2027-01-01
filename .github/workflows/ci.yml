@@ -90,6 +90,17 @@ jobs:
       - name: Run PostgreSQL compatibility test
         run: go test -v ./internal/db/postgres -run '^TestPostgresCompatibility$'
 
+  compose:
+    name: Docker Compose smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build both images, migrate PostgreSQL and check MCP health
+        run: bash .github/scripts/smoke-compose.sh
+
   build:
     name: Build
     needs: test

@@ -343,7 +343,7 @@ docker run --rm -p 8080:8080 \
   zenmcp:local
 ```
 
-The image contains only the `zenmcp` binary and CA certificates, runs as a non-root user, exposes
+The image includes the `zenmcp` binary, CA certificates and time zone data, runs as a non-root user, exposes
 port 8080, and checks `/healthz`. It is independent of the existing `zenexport` image and entrypoint.
 Database migrations and synchronization remain separate deployment responsibilities.
 
