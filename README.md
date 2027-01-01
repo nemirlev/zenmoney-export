@@ -41,6 +41,10 @@ use a TLS-verified connection URL for an external or production database. The Co
 schema migrations in a separate service. For an external database, verify that it runs a supported
 PostgreSQL version and apply the bundled migrations separately before starting the exporter.
 
+For local database tools, append `-f docker/docker-compose.local-db.yml` to the Compose files
+before `up`. It publishes PostgreSQL only on `127.0.0.1` (port `5455` unless `POSTGRES_PORT` is set).
+Use `docker compose ... exec postgres` with the same project and files for container access.
+
 PostgreSQL 18 changed the official Docker image's data layout. The Compose volume is therefore
 mounted at `/var/lib/postgresql`, which is the supported mount point for PostgreSQL 18 and later.
 Do not reuse a PostgreSQL 17-or-earlier data volume directly: perform a normal major-version upgrade
@@ -120,6 +124,10 @@ token, then generate a bearer token with `openssl rand -hex 32` and save it as
 cp -n docker/.env.example docker/.env
 openssl rand -hex 32
 ```
+
+Compose requires a nonempty bearer token. Set `ZENMCP_USER_IDS` to a comma-separated list of
+allowed IDs if the client should see only selected users. An empty list allows all users.
+Rotate the token on the server and client if you previously relied on the bundled fallback.
 
 Start the exporter and MCP together. Compose merges both files into one project and default
 network; `zenmcp` reuses `DB_URL` from `docker/.env` and connects to the same PostgreSQL service:
