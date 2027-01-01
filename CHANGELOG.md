@@ -8,6 +8,40 @@
 ### 🐛 Bug Fixes
 
 - Upgrades Go version in Docker build image (#22)
+## [2.2.4](https://github.com/nemirlev/zenmoney-export/compare/v2.2.3...v2.2.4) (2027-01-01)
+
+
+### 🐛 Bug Fixes
+
+* **compose:** require MCP credentials, honor user scope and isolate PostgreSQL ([5bc4d43](https://github.com/nemirlev/zenmoney-export/commit/5bc4d430303ca4aa9cf8db36cb757e95a5a431c0))
+* **docker:** ship time zone data and smoke test the Compose stack in CI ([790c038](https://github.com/nemirlev/zenmoney-export/commit/790c0385150b86855991f15cd1772b4cb82861b1))
+
+
+### ⚡ Performance
+
+* **docker:** cross-compile both binaries on the native build platform ([f2d4318](https://github.com/nemirlev/zenmoney-export/commit/f2d4318ab773e33fb14844dbd296ab9f540e0eae))
+
+
+### 📚 Documentation
+
+* **ci:** document local checks, branch rules and release recovery ([63f43ec](https://github.com/nemirlev/zenmoney-export/commit/63f43ec23b91b5c6132e26df30ec788137e243ae))
+
+
+### 🧪 Testing
+
+* **postgres:** require storage and analytics coverage on PostgreSQL 15 through 18 ([c258c46](https://github.com/nemirlev/zenmoney-export/commit/c258c46c830c099aedb96c9322d6cd66ba2e3f77))
+* **release:** cover partial uploads, checksum mismatches and latest promotion ([03e216e](https://github.com/nemirlev/zenmoney-export/commit/03e216e9a5dcaa9d21279da921eeed6ef025494e))
+* **release:** name mock client arguments explicitly ([3a09c93](https://github.com/nemirlev/zenmoney-export/commit/3a09c9323333b55fc332c3daa79055b4125ede8e))
+
+
+### 👷 Continuous Integration
+
+* **lint:** enforce standard checks and formatting without modifying sources ([1e347f0](https://github.com/nemirlev/zenmoney-export/commit/1e347f013e7d89d1af2cd2254a176008015762ec))
+* **postgres:** support PostgreSQL 18 only and run integration tests once with race detection ([583039a](https://github.com/nemirlev/zenmoney-export/commit/583039ac149ce4799ccf151899b681f037ee22fd))
+* **release:** bind privileged checkout to the trusted main event commit ([2b59b07](https://github.com/nemirlev/zenmoney-export/commit/2b59b076a25071c62be84ce223dfaeaeadab998f))
+* **release:** gate tagged drafts on main CI and resume publication safely by tag ([70e4ffd](https://github.com/nemirlev/zenmoney-export/commit/70e4ffd3ff14b0b56acd4078848ba0eb17d9f276))
+* validate release archives and aggregate all required checks ([14c4356](https://github.com/nemirlev/zenmoney-export/commit/14c435628a7bfd32a78d2b3158ccccb7e2552fb0))
+
 ## [2.2.3](https://github.com/nemirlev/zenmoney-export/compare/v2.2.2...v2.2.3) (2026-12-31)
 
 
