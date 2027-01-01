@@ -149,6 +149,8 @@ jobs:
           cd dist
           test "$(wc -l < checksums.txt)" -eq 6
           sha256sum --check checksums.txt
+      - name: Test release retries and latest promotion offline
+        run: bash .github/scripts/test-publication.sh
 
   ci-required:
     name: ci-required
