@@ -19,12 +19,15 @@ done
 gh() {
   case "$1 $2" in
     "release view")
-      if [[ "$5" == assets ]]; then
+      local field=$5
+      if [[ "$field" == assets ]]; then
         ls -1 uploaded
       else
         echo true
       fi ;;
-    "release download") cp "uploaded/$5" "$7" ;;
+    "release download")
+      local asset=$5 destination=$7
+      cp "uploaded/$asset" "$destination" ;;
     "release upload")
       shift 3
       for file; do
