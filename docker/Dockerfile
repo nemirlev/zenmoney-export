@@ -1,4 +1,4 @@
-FROM golang:1.27.5-alpine3.25 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.25 AS builder
 
 WORKDIR /build
 
@@ -10,7 +10,9 @@ RUN go mod download
 COPY . .
 
 # Собираем статически скомпилированный бинарник
-RUN CGO_ENABLED=0 go build -ldflags="-w -s" -o zenexport main.go
+ARG TARGETOS TARGETARCH
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-w -s" -o zenexport .
 
 # Используем минимальный образ с зафиксированной версией
 FROM alpine:3.25.1
