@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/modelcontextprotocol/go-sdk v1.9.1
-	github.com/nemirlev/zenmoney-go-sdk/v3 v3.0.2
+	github.com/nemirlev/zenmoney-go-sdk/v3 v3.0.4
 	github.com/pashagolub/pgxmock/v6 v6.0.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
