@@ -80,7 +80,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify the tag, release and successful main CI before building
+      - name: Verify the tag, release and successful main CI
+        id: verify
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_SHA: ${{ needs.prepare.outputs.sha }}
@@ -88,17 +89,30 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           bash .github/scripts/verify-release.sh
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+      - name: Restore archives from the release or its verified CI run
+        id: restore
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN_ID: ${{ steps.verify.outputs.run_id }}
+        run: bash .github/scripts/release-assets.sh restore
+
+      - if: steps.restore.outputs.rebuild == 'true'
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
           go-version-file: source/go.mod
-          cache-dependency-path: source/go.sum
+          cache-dependency-path: |
+            source/go.mod
+            source/go.sum
+            source/.goreleaser.yaml
 
-      - uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7
+      - if: steps.restore.outputs.rebuild == 'true'
+        uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7
         with:
           version: v2.20.7
           install-only: true
 
-      - name: Build archives without publishing the draft
+      - name: Recover missing archives for a manual retry without a CI artifact
+        if: steps.restore.outputs.rebuild == 'true'
         working-directory: source
         env:
           GORELEASER_CURRENT_TAG: ${{ env.TAG }}
@@ -109,7 +123,8 @@ jobs:
       - name: Verify assets and upload only missing files
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/release-assets.sh
+          REBUILD: ${{ steps.restore.outputs.rebuild }}
+        run: bash .github/scripts/release-assets.sh upload
 
       - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4
         with:
@@ -128,18 +143,24 @@ jobs:
             exit 1
           fi
 
+      - name: Extract the verified Linux release binaries
+        if: steps.image.outputs.exists == 'false'
+        run: bash .github/scripts/image-binaries.sh assets
+
       - name: Set up QEMU for the target Alpine layers
         if: steps.image.outputs.exists == 'false'
         uses: docker/setup-qemu-action@96fe6ef7f33517b61c61be40b68a1882f3264fb8 # v4
 
-      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4
+      - if: steps.image.outputs.exists == 'false'
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4
 
       - name: Build and push the versioned image
         if: steps.image.outputs.exists == 'false'
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7
         with:
-          context: ./source
-          file: ./source/docker/Dockerfile
+          context: ./image
+          file: ./docker/Dockerfile
+          target: release
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ env.IMAGE }}:${{ env.TAG }}

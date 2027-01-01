@@ -5,7 +5,7 @@ set -euo pipefail
 docker buildx imagetools inspect --raw "$IMAGE:$TAG" |
   jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] |
     contains(["amd64", "arm64"])'
-[[ "$(git -C source rev-parse HEAD)" == "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" ]]
+[[ "$(git rev-parse "refs/tags/$TAG^{commit}")" == "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" ]]
 
 # Compare versions, not publication dates. Repairing an older release must
 # leave both GitHub's latest release and Docker's latest tag alone.

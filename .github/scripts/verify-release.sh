@@ -16,10 +16,12 @@ gh release view "$TAG" --json tagName,isPrerelease,targetCommitish |
     .tagName == $tag and (.isPrerelease | not) and
     (.targetCommitish == $sha or .targetCommitish == "main")'
 
-gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$sha" |
-  jq -e --arg sha "$sha" '.workflow_runs[0] |
-    .head_sha == $sha and .conclusion == "success"' || {
+run_id=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$sha" |
+  jq -er --arg sha "$sha" --arg repo "$GH_REPO" '.workflow_runs[0] |
+    select(.head_sha == $sha and .head_repository.full_name == $repo and
+           .event == "push" and .head_branch == "main" and .conclusion == "success") |
+    .id') || {
       echo "Missing successful main CI for $TAG ($sha)" >&2
       exit 1
     }
-git worktree add --detach source "$sha"
+echo "run_id=$run_id" >> "$GITHUB_OUTPUT"

@@ -52,15 +52,22 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ## Publish a version
 
 1. Merge changes through PRs. CI requires lint, race tests including PostgreSQL 18 integration,
-   three OS builds, the Compose smoke test and a snapshot of all release archives.
+   three OS builds, the Compose smoke test and all six archives. CI also starts
+   the release image with the Linux binary from the archive and checks `--help`.
    A failed, cancelled or skipped required job blocks `ci-required`.
 2. After successful main CI, review the Release Please PR, including the version
    and changelog. Approve the workflow if prompted. Merge only when ready to release.
 3. Monitor **Actions → CI** for the merge SHA and then **Actions → Release Please**.
-   Release Please creates a draft and a tag. Publication verifies that the commit is
-   on main, matches the manifest and has passed push CI. It checks the archives,
-   uploads missing assets and verifies both platforms of the versioned Docker image
-   before publishing the draft. Only the highest stable version can update `latest`.
+   When the manifest names a new version, push CI on `main` tags the commit
+   locally and builds the final archives once. It saves the six archives and
+   `checksums.txt` as `release-vX.Y.Z`. Other builds produce snapshots.
+4. Release Please creates the remote tag and draft after CI succeeds. Publication
+   verifies the tag, manifest and commit, then downloads the artifact from
+   the successful `main` push run for that SHA. It verifies checksums and uploads
+   missing files. The Docker `release` target packages the Linux executables from
+   those same archives. The default Docker target still builds from source.
+   Both image platforms must be present before the draft is published. Only the
+   highest stable version can update `latest`.
 
 ## Recover an interrupted publication
 
@@ -74,7 +81,9 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
    ```bash
    gh workflow run release.yml --ref main -f tag=v2.2.3
    ```
-3. The workflow preserves existing assets and the versioned image. A checksum
+3. The workflow reuses existing assets and the versioned image. If files are
+   missing and the CI artifact has expired or predates this workflow, only a
+   manual retry can rebuild from the verified tag. A download error or checksum
    mismatch stops publication. Compare the original build logs and restore the
    matching archive from a trusted copy. If the published bytes cannot be
    reproduced, issue a new patch release. Do not move the tag or rewrite a
