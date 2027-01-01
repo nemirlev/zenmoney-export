@@ -8,6 +8,18 @@
 ### 🐛 Bug Fixes
 
 - Upgrades Go version in Docker build image (#22)
+## [2.2.5](https://github.com/nemirlev/zenmoney-export/compare/v2.2.4...v2.2.5) (2027-01-01)
+
+
+### 📦 Build System
+
+* **deps:** bump zenmoney-go-sdk from v3.0.2 to v3.0.4 ([0e9f25c](https://github.com/nemirlev/zenmoney-export/commit/0e9f25cbec1a90728a0c8b4366bba047d430c216))
+
+
+### 👷 Continuous Integration
+
+* **release:** reuse verified CI archives for GitHub and Docker ([e1930bf](https://github.com/nemirlev/zenmoney-export/commit/e1930bf800fcd9c34343e34d1caeb05eb26d5818))
+
 ## [2.2.4](https://github.com/nemirlev/zenmoney-export/compare/v2.2.3...v2.2.4) (2027-01-01)
 
 ### Upgrade notes
