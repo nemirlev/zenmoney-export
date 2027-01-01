@@ -30,10 +30,8 @@ func TestAnalyticsQueriesAgainstPostgres(t *testing.T) {
 		tcpostgres.WithPassword("zenanalytics"),
 		tcpostgres.BasicWaitStrategies(),
 	)
-	if err != nil {
-		t.Skipf("Docker is unavailable for analytics integration test: %v", err)
-	}
 	testcontainers.CleanupContainer(t, container)
+	require.NoError(t, err)
 	dsn, err := container.ConnectionString(ctx, "sslmode=disable")
 	require.NoError(t, err)
 	migrations, err := filepath.Glob(

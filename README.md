@@ -206,7 +206,9 @@ We welcome contributions! Please follow these steps:
 
 ### Running Tests
 
-To ensure the project remains robust, run tests using:
+Start Docker before running the tests. The integration tests create temporary PostgreSQL
+containers and fail if Docker is unavailable. Set `POSTGRES_VERSION` to 15, 16, 17 or 18
+(default 18) to choose the version.
 
 ```bash
 go test ./...

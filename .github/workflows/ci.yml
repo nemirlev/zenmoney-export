@@ -88,8 +88,15 @@ jobs:
           go-version: '1.27'
           cache: true
 
-      - name: Run PostgreSQL compatibility test
-        run: go test -v ./internal/db/postgres -run '^TestPostgresCompatibility$'
+      - name: Require both storage and analytics integration tests to pass
+        shell: bash
+        run: |
+          go test -json -count=1 ./internal/db/postgres \
+            -run '^(TestPostgresCompatibility|TestAnalyticsQueriesAgainstPostgres)$' |
+            tee "$RUNNER_TEMP/postgres.json" | jq -jr '.Output // empty'
+          jq -se '[.[] | select(.Action == "pass" and .Test) | .Test] | sort ==
+            ["TestAnalyticsQueriesAgainstPostgres", "TestPostgresCompatibility"]' \
+            "$RUNNER_TEMP/postgres.json"
 
   compose:
     name: Docker Compose smoke test
