@@ -58,7 +58,11 @@ jobs:
 
   publish:
     needs: prepare
-    if: needs.prepare.outputs.tag != ''
+    if: >-
+      needs.prepare.outputs.tag != '' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -69,10 +73,10 @@ jobs:
       IMAGE: nemirlev/zenexport
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Check out publication scripts from main
+      # Use the event's immutable default-branch SHA, never the triggering run's ref.
+      - name: Check out publication scripts at the main event commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: main
           fetch-depth: 0
           persist-credentials: false
 
@@ -80,7 +84,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_SHA: ${{ needs.prepare.outputs.sha }}
-        run: bash .github/scripts/verify-release.sh
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash .github/scripts/verify-release.sh
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
