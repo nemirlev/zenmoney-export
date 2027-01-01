@@ -226,9 +226,13 @@ golangci-lint run --fix ./...  # optional local fixes
 
 ## Releasing
 
-[Release Please](https://github.com/googleapis/release-please) maintains a release pull request from conventional commits merged into `main`. Merging that pull request creates the version tag and GitHub release, uploads GoReleaser artifacts, and publishes the versioned Docker image.
+After CI succeeds on `main`, [Release Please](https://github.com/googleapis/release-please)
+maintains a release PR from conventional commits. Review its diff and approve the workflow
+run if GitHub requests approval. Merging the PR starts another CI run. A successful run
+allows the tagged draft, six archives, checksums and multi-platform image to be published.
 
-Configure a repository secret named `RELEASE_PLEASE_TOKEN` with a personal access token if Release Please pull requests must trigger CI workflows. Without it, the workflow falls back to `GITHUB_TOKEN` and can still maintain releases, but GitHub does not start new workflow runs for events created by that token.
+See the [CI and release runbook](doc/ci-cd.md) for branch rules, required secrets,
+local checks and instructions for resuming a partial release by tag.
 
 ## License
 
