@@ -8,15 +8,14 @@ service [ZenMoney](https://zenmoney.ru/) to your own database.
 ## Features
 
 - 🚀 Fast and reliable synchronization. Support Full and Incremental sync modes.
-- 📊 Supports PostgreSQL (with plans for other databases).
+- 📊 Supports PostgreSQL 18.
 - 🛠️ Easy-to-configure options for various use cases.
 - 🐳 Docker-ready for seamless deployment.
 
 ## Requirements
 
 - Go 1.27 or later when building from source outside Docker.
-- PostgreSQL 15 through 18. PostgreSQL 14 and earlier cannot run the bundled migrations because
-  migration `000003` uses `UNIQUE NULLS NOT DISTINCT`, which was introduced in PostgreSQL 15.
+- PostgreSQL 18 is the only supported database version.
 
 ## Quick Start
 
@@ -38,8 +37,8 @@ created by the migrations in this checkout.
 The example runs PostgreSQL 18, keeps it on the private Docker network, and does not publish its
 port to the host. Its `sslmode=disable` setting is intended only for this local development stack;
 use a TLS-verified connection URL for an external or production database. The Compose stack runs
-schema migrations in a separate service. For an external database, verify that it runs a supported
-PostgreSQL version and apply the bundled migrations separately before starting the exporter.
+schema migrations in a separate service. For an external database, verify that it runs PostgreSQL 18
+and apply the bundled migrations separately before starting the exporter.
 
 For local database tools, append `-f docker/docker-compose.local-db.yml` to the Compose files
 before `up`. It publishes PostgreSQL only on `127.0.0.1` (port `5455` unless `POSTGRES_PORT` is set).
@@ -206,9 +205,8 @@ We welcome contributions! Please follow these steps:
 
 ### Running Tests
 
-Start Docker before running the tests. The integration tests create temporary PostgreSQL
-containers and fail if Docker is unavailable. Set `POSTGRES_VERSION` to 15, 16, 17 or 18
-(default 18) to choose the version.
+Start Docker before running the tests. The integration tests use temporary PostgreSQL 18
+containers matching the Compose image and fail if Docker is unavailable.
 
 ```bash
 go test ./...

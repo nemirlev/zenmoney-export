@@ -2,7 +2,6 @@ package postgres
 
 import (
 	"context"
-	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -15,16 +14,12 @@ import (
 )
 
 func TestAnalyticsQueriesAgainstPostgres(t *testing.T) {
-	postgresVersion := os.Getenv("POSTGRES_VERSION")
-	if postgresVersion == "" {
-		postgresVersion = "18"
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
 	container, err := tcpostgres.Run(
 		ctx,
-		"postgres:"+postgresVersion+"-alpine",
+		postgresTestImage,
 		tcpostgres.WithDatabase("zenanalytics"),
 		tcpostgres.WithUsername("zenanalytics"),
 		tcpostgres.WithPassword("zenanalytics"),

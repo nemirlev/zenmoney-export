@@ -42,7 +42,7 @@ jobs:
           args: --fix=false
 
   test:
-    name: Test
+    name: Tests and PostgreSQL 18
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -58,7 +58,16 @@ jobs:
         run: |
           go list ./... | grep -v /mocks > "$RUNNER_TEMP/packages"
           mapfile -t packages < "$RUNNER_TEMP/packages"
-          go test -v -race -coverprofile=coverage.out "${packages[@]}"
+          go test -json -count=1 -race -coverprofile=coverage.out "${packages[@]}" |
+            tee "$RUNNER_TEMP/tests.json" | jq -jr '.Output // empty'
+
+      - name: Require PostgreSQL 18 storage and analytics tests to pass
+        run: |
+          jq -se '[.[] | select(.Action == "pass" and
+            (.Package | endswith("/internal/db/postgres")) and
+            (.Test == "TestPostgresCompatibility" or .Test == "TestAnalyticsQueriesAgainstPostgres"))
+            | .Test] | sort == ["TestAnalyticsQueriesAgainstPostgres", "TestPostgresCompatibility"]' \
+            "$RUNNER_TEMP/tests.json"
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
@@ -66,35 +75,6 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: "./coverage.out"
           fail_ci_if_error: false
-
-  postgres-compatibility:
-    name: PostgreSQL ${{ matrix.postgres }} compatibility
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        postgres: [ '15', '16', '17', '18' ]
-    env:
-      POSTGRES_VERSION: ${{ matrix.postgres }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Require both storage and analytics integration tests to pass
-        shell: bash
-        run: |
-          go test -json -count=1 ./internal/db/postgres \
-            -run '^(TestPostgresCompatibility|TestAnalyticsQueriesAgainstPostgres)$' |
-            tee "$RUNNER_TEMP/postgres.json" | jq -jr '.Output // empty'
-          jq -se '[.[] | select(.Action == "pass" and .Test) | .Test] | sort ==
-            ["TestAnalyticsQueriesAgainstPostgres", "TestPostgresCompatibility"]' \
-            "$RUNNER_TEMP/postgres.json"
 
   compose:
     name: Docker Compose smoke test
@@ -155,7 +135,7 @@ jobs:
   ci-required:
     name: ci-required
     if: always()
-    needs: [lint, test, postgres-compatibility, compose, build, snapshot]
+    needs: [lint, test, compose, build, snapshot]
     runs-on: ubuntu-latest
     permissions: {}
     steps:

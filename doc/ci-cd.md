@@ -31,10 +31,6 @@ go mod verify
 go vet ./...
 golangci-lint run ./...
 go test -race -count=1 ./...
-for version in 15 16 17 18; do
-  POSTGRES_VERSION="$version" go test -count=1 -v ./internal/db/postgres \
-    -run '^(TestPostgresCompatibility|TestAnalyticsQueriesAgainstPostgres)$' || exit 1
-done
 bash .github/scripts/smoke-compose.sh
 bash .github/scripts/test-publication.sh
 goreleaser check
@@ -55,7 +51,7 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 
 ## Publish a version
 
-1. Merge changes through PRs. CI requires lint, race tests, PostgreSQL 15–18,
+1. Merge changes through PRs. CI requires lint, race tests including PostgreSQL 18 integration,
    three OS builds, the Compose smoke test and a snapshot of all release archives.
    A failed, cancelled or skipped required job blocks `ci-required`.
 2. After successful main CI, review the Release Please PR, including the version

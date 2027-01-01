@@ -8,7 +8,7 @@ For design decisions and exact report semantics, see [MCP architecture](mcp-arch
 
 ## Prerequisites
 
-- PostgreSQL 15 through 18 with this checkout's migrations applied.
+- PostgreSQL 18 with this checkout's migrations applied.
 - At least one completed `zenexport sync` so the database contains the user, instruments, accounts,
   and transactions to analyze.
 - A PostgreSQL connection URL. For production, use a dedicated role with `SELECT` only and TLS

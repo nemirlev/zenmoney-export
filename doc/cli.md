@@ -4,10 +4,8 @@ ZenMoney Export currently provides one command: `sync`.
 
 ## Requirements
 
-ZenMoney Export supports PostgreSQL 15 through 18. PostgreSQL 14 and earlier cannot run migration
-`000003`, which uses `UNIQUE NULLS NOT DISTINCT` from PostgreSQL 15. Confirm the server version and
-apply the bundled schema migrations separately before the first `sync`; the CLI does not apply
-migrations itself.
+Only PostgreSQL 18 is supported. Confirm the server version and apply the bundled schema
+migrations before the first `sync`. The CLI does not apply migrations itself.
 
 ## Configuration priority
 

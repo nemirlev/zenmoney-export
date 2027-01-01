@@ -15,12 +15,9 @@ import (
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func TestPostgresCompatibility(t *testing.T) {
-	postgresVersion := os.Getenv("POSTGRES_VERSION")
-	if postgresVersion == "" {
-		postgresVersion = "18"
-	}
+const postgresTestImage = "postgres:18.6-alpine3.23"
 
+func TestPostgresCompatibility(t *testing.T) {
 	migrationFiles, err := filepath.Glob(
 		filepath.Join("..", "..", "..", "migrations", "postgres", "*.up.sql"),
 	)
@@ -32,7 +29,7 @@ func TestPostgresCompatibility(t *testing.T) {
 
 	container, err := tcpostgres.Run(
 		ctx,
-		"postgres:"+postgresVersion+"-alpine",
+		postgresTestImage,
 		tcpostgres.WithDatabase("zenexport"),
 		tcpostgres.WithUsername("zenexport"),
 		tcpostgres.WithPassword("zenexport"),
@@ -51,7 +48,7 @@ func TestPostgresCompatibility(t *testing.T) {
 		require.NoError(t, storage.Close(context.Background()))
 	})
 	require.NoError(t, storage.Ping(ctx))
-	t.Logf("testing PostgreSQL %s", postgresVersion)
+	t.Logf("testing %s", postgresTestImage)
 
 	transactions := []struct {
 		id   string
