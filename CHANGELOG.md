@@ -10,6 +10,11 @@
 - Upgrades Go version in Docker build image (#22)
 ## [2.2.4](https://github.com/nemirlev/zenmoney-export/compare/v2.2.3...v2.2.4) (2027-01-01)
 
+### Upgrade notes
+
+* PostgreSQL 18 is the only supported database version. Upgrade older clusters before deploying this release.
+* Compose now keeps PostgreSQL private. Add `docker/docker-compose.local-db.yml` for loopback access.
+* MCP requires a private `ZENMCP_BEARER_TOKEN` and honors `ZENMCP_USER_IDS`. Replace any previously shared fallback token on both server and client.
 
 ### 🐛 Bug Fixes
 
@@ -29,7 +34,7 @@
 
 ### 🧪 Testing
 
-* **postgres:** require storage and analytics coverage on PostgreSQL 15 through 18 ([c258c46](https://github.com/nemirlev/zenmoney-export/commit/c258c46c830c099aedb96c9322d6cd66ba2e3f77))
+* **postgres:** require the storage and analytics integration tests to pass ([c258c46](https://github.com/nemirlev/zenmoney-export/commit/c258c46c830c099aedb96c9322d6cd66ba2e3f77))
 * **release:** cover partial uploads, checksum mismatches and latest promotion ([03e216e](https://github.com/nemirlev/zenmoney-export/commit/03e216e9a5dcaa9d21279da921eeed6ef025494e))
 * **release:** name mock client arguments explicitly ([3a09c93](https://github.com/nemirlev/zenmoney-export/commit/3a09c9323333b55fc332c3daa79055b4125ede8e))
 
